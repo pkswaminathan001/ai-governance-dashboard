@@ -1,0 +1,108 @@
+namespace governance
+
+@derive(Copy, std.Eq)
+pub enum Severity {
+    Low,
+    Medium,
+    High,
+    Critical,
+}
+
+@derive(Copy, std.Eq)
+pub enum RiskCategory {
+    Toxicity,
+    Bias,
+    Hallucination,
+    PrivacyPii,
+    ComplianceDrift,
+}
+
+@derive(Copy, std.Eq)
+pub enum Framework {
+    EuAiAct,
+    Gdpr,
+    Iso42001,
+}
+
+pub struct AuditFinding {
+    category: RiskCategory,
+    severity: Severity,
+    confidence_pct: u64,
+    quarantine: bool,
+}
+
+pub struct PolicyError {
+    code: u64,
+}
+
+pub fn severity_weight(sev: Severity) -> u64 {
+    match sev {
+        .Low => 1,
+        .Medium => 2,
+        .High => 3,
+        .Critical => 5,
+    }
+}
+
+pub fn requires_quarantine(cat: RiskCategory, sev: Severity) -> bool {
+    match cat {
+        .Toxicity => sev == .High || sev == .Critical,
+        .PrivacyPii => true,
+        .Bias => sev == .Critical,
+        .Hallucination => sev == .Critical,
+        .ComplianceDrift => sev == .Critical,
+    }
+}
+
+pub fn primary_framework(cat: RiskCategory) -> Framework {
+    match cat {
+        .PrivacyPii => .Gdpr,
+        .ComplianceDrift => .Iso42001,
+        .Toxicity => .EuAiAct,
+        .Bias => .EuAiAct,
+        .Hallucination => .EuAiAct,
+    }
+}
+
+pub fn evaluate_finding(cat: RiskCategory, sev: Severity, confidence_pct: u64) -> AuditFinding fails { PolicyError } {
+    if confidence_pct > 100 {
+        fail PolicyError { code: 400 }
+    }
+    let q = requires_quarantine(cat, sev)
+    AuditFinding {
+        category: cat,
+        severity: sev,
+        confidence_pct: confidence_pct,
+        quarantine: q,
+    }
+}
+
+pub fn risk_score(finding: AuditFinding) -> u64 {
+    severity_weight(finding.severity) * finding.confidence_pct
+}
+
+pub fn framework_label(fw: Framework) -> str {
+    match fw {
+        .EuAiAct => "EU AI Act",
+        .Gdpr => "GDPR",
+        .Iso42001 => "ISO 42001",
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, PolicyError } {
+    let finding = evaluate_finding(.PrivacyPii, .Critical, 98)?
+    let fw = primary_framework(finding.category)
+    let score = risk_score(finding)
+    let action = if finding.quarantine { "QUARANTINE" } else { "ALLOW" }
+    std.sys.Stdio.write_out("policy=${framework_label(fw)} action=$action score=$score\n")?
+}
+
+test "pii always quarantines" {
+    let f = evaluate_finding(.PrivacyPii, .Low, 90) ?? AuditFinding {
+        category: .PrivacyPii,
+        severity: .Low,
+        confidence_pct: 0,
+        quarantine: false,
+    }
+    assert f.quarantine
+}
