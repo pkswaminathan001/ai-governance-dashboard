@@ -1,0 +1,46 @@
+venv/
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+*.log
+# Python
+venv/
+env/
+.env
+*.pyc
+*.pyo
+__pycache__/
+*.so
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Secrets
+*.key
+*.pem
+*.crt
+.env.local
+
+# Streamlit
+.streamlit/
+
+# Hugging Face
+.huggingface/
+app_clean_bundle.txt

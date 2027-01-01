@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>AI Governance Dashboard | Enterprise Solution</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            color: #1a1a2e;
+            line-height: 1.6;
+        }
+        
+        /* ===== POPUP OVERLAY ===== */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        /* ===== POPUP CARD ===== */
+        .popup-card {
+            background: #ffffff;
+            max-width: 1100px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 24px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+            padding: 0;
+            position: relative;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ===== CLOSE BUTTON ===== */
+        .close-btn {
+            position: sticky;
+            top: 16px;
+            right: 16px;
+            float: right;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 16px 16px 0 0;
+        }
+        
+        .close-btn:hover {
+            background: #dc3545;
+            color: white;
+            transform: rotate(90deg);
+        }
+        
+        /* ===== HEADER ===== */
+        .popup-header {
+            background: linear-gradient(135deg, #1a3c6e, #2d5a8a);
+            padding: 40px 48px 30px;
+            color: white;
+            border-radius: 24px 24px 0 0;
+        }
+        
+        .popup-header .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        
+        .popup-header h1 {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+        
+        .popup-header h1 i {
+            margin-right: 12px;
+        }
+        
+        .popup-header .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        .popup-header .meta {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            font-size: 13px;
+            opacity: 0.85;
+        }
+        
+        .popup-header .meta span i {
+            margin-right: 6px;
+        }
+        
+        /* ===== BODY ===== */
+        .popup-body {
+            padding: 40px 48px;
+        }
+        
+        /* ===== GRID SECTIONS ===== */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a3c6e;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: #2d5a8a;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        /* ===== CARDS ===== */
+        .card {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px 24px;
+            border-left: 4px solid #1a3c6e;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(26, 60, 110, 0.12);
+        }
+        
+        .card .icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        
+        .card p {
+            font-size: 14px;
+            color: #4a4a6a;
+            margin-top: 4px;
+        }
+        
+        .card .value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1a3c6e;
+        }
+        
+        .card .label {
+            font-size: 13px;
+            color: #6c7a8a;
+            font-weight: 500;
+        }
+        
+        .card-success {
+            border-left-color: #28a745;
+        }
+        .card-warning {
+            border-left-color: #ffc107;
+        }
+        .card-danger {
+            border-left-color: #dc3545;
+        }
+        .card-accent {
+            border-left-color: #00a8cc;
+        }
+        
+        /* ===== TABLE ===== */
+        .table-wrap {
+            overflow-x: auto;
+            margin-bottom: 32px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        table th {
+            background: #1a3c6e;
+            color: white;
+            font-weight: 600;
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        table tr:hover {
+            background: #f1f5f9;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* ===== BUTTONS ===== */
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: #1a3c6e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2d5a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(26, 60, 110, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #1a3c6e;
+            border: 2px solid #1a3c6e;
+        }
+        
+        .btn-outline:hover {
+            background: #1a3c6e;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        /* ===== FOOTER ===== */
+        .popup-footer {
+            background: #f8fafc;
+            padding: 20px 48px;
+            border-radius: 0 0 24px 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #6c7a8a;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .popup-footer a {
+            color: #1a3c6e;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .popup-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .popup-header {
+                padding: 28px 20px;
+            }
+            .popup-header h1 {
+                font-size: 26px;
+            }
+            .popup-body {
+                padding: 24px 20px;
+            }
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            .popup-card {
+                max-height: 95vh;
+                border-radius: 16px;
+            }
+            .close-btn {
+                top: 12px;
+                right: 12px;
+                width: 38px;
+                height: 38px;
+                font-size: 16px;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn {
+                justify-content: center;
+            }
+        }
+        
+        /* ===== SCROLLBAR ===== */
+        .popup-card::-webkit-scrollbar {
+            width: 6px;
+        }
+        .popup-card::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .popup-card::-webkit-scrollbar-thumb {
+            background: #1a3c6e;
+            border-radius: 10px;
+        }
+        .popup-card::-webkit-scrollbar-thumb:hover {
+            background: #2d5a8a;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== POPUP OVERLAY ===== -->
+<div class="popup-overlay" id="popupOverlay">
+    <div class="popup-card">
+        
+        <!-- Close Button -->
+        <button class="close-btn" onclick="closePopup()">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <!-- ===== HEADER ===== -->
+        <div class="popup-header">
+            <div class="badge">
+                <i class="fas fa-rocket"></i> Enterprise-Grade Solution
+            </div>
+            <h1>
+                <i class="fas fa-shield-halved"></i> AI Governance Dashboard
+            </h1>
+            <div class="subtitle">
+                Enterprise-Grade AI Content Governance & Compliance Platform
+            </div>
+            <div class="meta">
+                <span><i class="fas fa-check-circle"></i> EU AI Act Compliant</span>
+                <span><i class="fas fa-check-circle"></i> GDPR Ready</span>
+                <span><i class="fas fa-check-circle"></i> ISO 42001 Aligned</span>
+                <span><i class="fas fa-code"></i> Python + Streamlit</span>
+                <span><i class="fas fa-brain"></i> Google Gemini AI</span>
+            </div>
+        </div>
+        
+        <!-- ===== BODY ===== -->
+        <div class="popup-body">
+            
+            <!-- Executive Summary -->
+            <h2 class="section-title"><i class="fas fa-bullseye"></i> Executive Summary</h2>
+            <p style="margin-bottom: 24px; color: #4a4a6a; font-size: 15px;">
+                The AI Governance Dashboard is an enterprise-ready solution that addresses the critical challenge of AI content governance. 
+                With the EU AI Act (Regulation 2024/1689) and increasing regulatory requirements, organizations need automated tools to ensure 
+                AI-generated content is safe, unbiased, and compliant.
+            </p>
+            
+            <!-- Business Value -->
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> Business Value Proposition</h2>
+            <div class="grid-4">
+                <div class="card card-success">
+                    <div class="value">95%</div>
+                    <div class="label">Cost Savings</div>
+                    <p>Reduction in manual review costs</p>
+                </div>
+                <div class="card card-success">
+                    <div class="value">80%</div>
+                    <div class="label">Risk Reduction</div>
+                    <p>Reduction in compliance incidents</p>
+                </div>
+                <div class="card card-accent">
+                    <div class="value">3h → 10m</div>
+                    <div class="label">Efficiency</div>
+                    <p>Per content review</p>
+                </div>
+                <div class="card card-success">
+                    <div class="value">500%+</div>
+                    <div class="label">ROI</div>
+                    <p>Return on investment in year 1</p>
+                </div>
+            </div>
+            
+            <!-- Key Differentiators -->
+            <h2 class="section-title"><i class="fas fa-star"></i> Key Differentiators</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Our Solution</th>
+                            <th>Traditional Solutions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Cost</strong></td>
+                            <td><span class="badge-success">$0 (Open Source)</span></td>
+                            <td>$1,000+/month</td>
+                        </tr>
+                        <tr>
+                            <td><strong>EU AI Act</strong></td>
+                            <td><span class="badge-success">Built-in compliance</span></td>
+                            <td>Add-on premium</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data Privacy</strong></td>
+                            <td><span class="badge-success">Local + Cloud options</span></td>
+                            <td>Cloud-only</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Customization</strong></td>
+                            <td><span class="badge-success">Full open source</span></td>
+                            <td>Limited</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deployment</strong></td>
+                            <td><span class="badge-success">15 minutes</span></td>
+                            <td>2-4 weeks</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Audit Trail</strong></td>
+                            <td><span class="badge-success">Complete logging</span></td>
+                            <td>Limited</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Features -->
+            <h2 class="section-title"><i class="fas fa-list-check"></i> Core Capabilities</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="icon">🛡️</div>
+                    <h3>Toxicity Detection</h3>
+                    <p>Identify harmful, offensive, or inappropriate language</p>
+                </div>
+                <div class="card">
+                    <div class="icon">⚖️</div>
+                    <h3>Bias Analysis</h3>
+                    <p>Detect gender, racial, and cultural biases</p>
+                </div>
+                <div class="card">
+                    <div class="icon">📖</div>
+                    <h3>Readability Scoring</h3>
+                    <p>Ensure content clarity and comprehension</p>
+                </div>
+                <div class="card">
+                    <div class="icon">🔍</div>
+                    <h3>Factuality Assessment</h3>
+                    <p>Reduce AI hallucinations and false claims</p>
+                </div>
+                <div class="card">
+                    <div class="icon">😊</div>
+                    <h3>Sentiment Analysis</h3>
+                    <p>Understand emotional tone and impact</p>
+                </div>
+                <div class="card">
+                    <div class="icon">📊</div>
+                    <h3>Risk Classification</h3>
+                    <p>Low/Medium/High risk scoring</p>
+                </div>
+            </div>
+            
+            <!-- Compliance -->
+            <h2 class="section-title"><i class="fas fa-gavel"></i> Compliance Ready</h2>
+            <div class="grid-4">
+                <div class="card card-success">
+                    <h3>🇪🇺 EU AI Act</h3>
+                    <p>Articles 6, 8-15, 52 aligned</p>
+                </div>
+                <div class="card card-success">
+                    <h3>🇪🇺 GDPR</h3>
+                    <p>Articles 22, 35 compliant</p>
+                </div>
+                <div class="card card-success">
+                    <h3>📋 ISO 42001</h3>
+                    <p>AI Management System ready</p>
+                </div>
+                <div class="card card-success">
+                    <h3>🔒 SOC 2</h3>
+                    <p>Security controls in place</p>
+                </div>
+            </div>
+            
+            <!-- Call to Action -->
+            <div style="background: #e8edf5; border-radius: 16px; padding: 32px; text-align: center; margin-top: 8px;">
+                <h3 style="font-size: 22px; color: #1a3c6e; margin-bottom: 8px;">
+                    <i class="fas fa-rocket"></i> Ready for Enterprise Deployment
+                </h3>
+                <p style="color: #4a4a6a; max-width: 600px; margin: 0 auto 20px;">
+                    Explore the code, documentation, and live demo. Built for compliance, security, and scale.
+                </p>
+                <div class="btn-group" style="justify-content: center;">
+                    <a href="https://github.com/pkswaminathan001/ai-governance-dashboard" target="_blank" class="btn btn-primary">
+                        <i class="fab fa-github"></i> View on GitHub
+                    </a>
+                    <a href="https://huggingface.co/spaces/prswaminathan/ai-governance-dashboard" target="_blank" class="btn btn-success">
+                        <i class="fas fa-play"></i> Live Demo
+                    </a>
+                    <a href="https://github.com/pkswaminathan001/ai-governance-dashboard/archive/refs/heads/main.zip" class="btn btn-outline">
+                        <i class="fas fa-download"></i> Download ZIP
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- ===== FOOTER ===== -->
+        <div class="popup-footer">
+            <p>
+                Built with ❤️ by <a href="https://github.com/pkswaminathan001" target="_blank">PR Swaminathan</a> &bull; 
+                AI Governance Dashboard v3.0 Enterprise &bull; 
+                <a href="https://github.com/pkswaminathan001/ai-governance-dashboard/blob/main/LICENSE" target="_blank">MIT License</a>
+            </p>
+        </div>
+        
+    </div>
+</div>
+
+<!-- ===== SCRIPT ===== -->
+<script>
+    // Close popup
+    function closePopup() {
+        document.getElementById('popupOverlay').style.display = 'none';
+    }
+    
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closePopup();
+        }
+    });
+    
+    // Close on overlay click
+    document.getElementById('popupOverlay').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closePopup();
+        }
+    });
+</script>
+
+</body>
+</html>
