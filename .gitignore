@@ -1,47 +1,38 @@
-venv/
-.env
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.DS_Store
-*.log
-# Python
-venv/
-env/
-.env
-*.pyc
-*.pyo
-__pycache__/
-*.so
-*.egg-info/
-dist/
+
+app_bundle.txt
+app_clean_bundle.txt
 build/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
+*.crt
+dist/
 .DS_Store
-Thumbs.db
-
-# Logs
+*.egg-info/
+.env
+env/
+.env.local
+git-2.40.0/
+.huggingface/
+# Hugging Face
+# IDE
+.idea/
+*.key
 *.log
 logs/
-
-# Secrets
-*.key
+# Logs
+# OS
 *.pem
-*.crt
-.env.local
-
-# Streamlit
+*.pyc
+__pycache__/
+*.pyd
+*.pyo
+# Python
+# Secrets
+*.so
 .streamlit/
-
-# Hugging Face
-.huggingface/
-app_clean_bundle.txt
-git-2.40.0/
+# Streamlit
+*.swo
+*.swp
+*.tar.gz
+Thumbs.db
+.venv/
+venv/
+.vscode/
