@@ -44,3 +44,4 @@ logs/
 # Hugging Face
 .huggingface/
 app_clean_bundle.txt
+git-2.40.0/
